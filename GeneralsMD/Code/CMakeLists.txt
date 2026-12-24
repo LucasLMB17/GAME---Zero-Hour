@@ -1890,6 +1890,9 @@ add_custom_command(TARGET generals POST_BUILD
   COMMAND ${CMAKE_COMMAND} -E copy_directory
           ${CMAKE_CURRENT_SOURCE_DIR}/Data/French
           ${CMAKE_CURRENT_SOURCE_DIR}/../Run/Data/French
+  COMMAND ${CMAKE_COMMAND} -E copy_directory
+          ${CMAKE_CURRENT_SOURCE_DIR}/Data/Portuguese
+          ${CMAKE_CURRENT_SOURCE_DIR}/../Run/Data/Portuguese
   # The startup splash.  WinMain loads it from a loose file next to the exe, so
   # the fork's own artwork is a tracked master here rather than a hand-made file
   # in gitignored Run/.
@@ -2945,8 +2948,8 @@ if(Python3_Interpreter_FOUND)
 
   # A translation is a .str of thousands of lines, and one printf directive lost or reordered in any
   # of them reads the wrong argument the moment that line is formatted.  The check parses the tracked
-  # Turkish, German, Ukrainian, Russian and French masters the way GameText.cpp does, and against
-  # Run/EnglishZH.big when it is there.
+  # Turkish, German, Ukrainian, Russian, French and Portuguese masters the way GameText.cpp does, and
+  # against Run/EnglishZH.big when it is there.
   add_test(NAME gametext_selfcheck
            COMMAND ${Python3_EXECUTABLE}
                    ${CMAKE_CURRENT_SOURCE_DIR}/Tools/gametext.py selfcheck)
@@ -3097,6 +3100,11 @@ if(ZH_PLATFORM_POSIX)
         set_property(TEST ${_zh_test} APPEND PROPERTY ENVIRONMENT "SDL_VIDEO_DRIVER=offscreen")
       endif()
     endforeach()
+    # Mesa's software Vulkan (lavapipe) filters 8-bit textures in 8-bit arithmetic unless told not to, and
+    # this test holds the filter to a 16-bit unit.  Only Mesa's software rasteriser reads the variable.
+    if(TEST sdl_gpu_frame_selfcheck)
+      set_property(TEST sdl_gpu_frame_selfcheck APPEND PROPERTY ENVIRONMENT "GALLIVM_PERF=no_aos_sampling")
+    endif()
   endif()
 endif()
 

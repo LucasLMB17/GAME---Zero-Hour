@@ -1022,6 +1022,10 @@ GUI:Language5
 "Français"
 END
 
+GUI:Language6
+"Português (Brasil)"
+END
+
 TOOLTIP:Language
 "The language of menus, orders, briefings and subtitles. Voices and videos stay as installed. Takes effect the next time the game starts."
 END

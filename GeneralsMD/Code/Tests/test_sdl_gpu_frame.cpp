@@ -1524,6 +1524,11 @@ float4 main(float4 position:SV_Position):SV_Target0
     CHECK(frame->Flush());
     for(unsigned resize=0;resize<2;++resize) {
         const unsigned width=40u<<resize,height=(rows*4+12)<<resize;
+        // The shader divides a pixel by the target's size and the sampler multiplies it back: at row 114
+        // that is one float rounding, 2^-17, of a neighbour's weight.  A GPU whose filter weights have
+        // few bits snaps it away, Mesa's software one does not.  Room for one on each axis; the unsafe
+        // blue these cases look for is over .05.
+        const float filterTolerance=1.6e-5f;
         const float viewportWidth=24,viewportHeight=float(rows*4+4),lastX=27.5f,lastY=3.5f+viewportHeight-1;
         float cases[rows][12]={};
         for(unsigned row=0;row<rows;++row){
@@ -1644,7 +1649,7 @@ float4 main(float4 position:SV_Position):SV_Target0
             CHECK(std::abs(got[0]-px)<2e-6f && std::abs(got[1]-py)<2e-6f && got[2]==float(accepted[row]));
             CHECK(missing[0]==f[0] && missing[1]==f[1] && missing[2]==0);
             for(unsigned c=0;c<3;++c){
-                CHECK(std::abs(got[4+c]-filteredColour(row,px,py,c))<3e-6f);
+                CHECK(std::abs(got[4+c]-filteredColour(row,px,py,c))<filterTolerance);
                 CHECK(std::abs(missing[4+c]-sampleColour(f[0],f[1],c))<3e-6f);
             }
             const unsigned nx=unsigned(std::floor(px)),ny=unsigned(std::floor(py));
@@ -1688,9 +1693,9 @@ float4 main(float4 position:SV_Position):SV_Target0
         CHECK(std::abs(actual[21*columns*4+3]-20.0f)>14.0f);
         // All-valid Rgb mixture retains hardware bilinear values. Differently deep neighbours
         // do not turn transport into averaged depth: nearest red has depth2, not weighted3.9375.
-        CHECK(std::abs(actual[23*columns*4+4]-.5625f)<3e-6f);
+        CHECK(std::abs(actual[23*columns*4+4]-.5625f)<filterTolerance);
         CHECK(std::abs(actual[23*columns*4+5]-.25f)<3e-6f);
-        CHECK(std::abs(actual[23*columns*4+6]-.375f)<3e-6f);
+        CHECK(std::abs(actual[23*columns*4+6]-.375f)<filterTolerance);
         CHECK(std::abs(actual[23*columns*4+3]-2.0f)<3e-5f);
         CHECK(std::abs(actual[24*columns*4+4]-15.0f/29)<3e-6f);
         CHECK(std::abs(actual[24*columns*4+5]-5.0f/29)<3e-6f);
@@ -1912,7 +1917,7 @@ float4 main(float4 position : SV_Position) : SV_Target0
         CHECK(std::abs(fraction[3]-std::sqrt(27.0))<3e-5);
         const float *edge=&actual[9*columns*4],*edgeColour=edge+4,*edgeBottom=edge+8;
         CHECK(edge[0]==15.5f && edge[1]==7.5f && edge[2]==1);
-        CHECK(std::abs(edgeColour[0]-15.0f/width)<2e-6 && std::abs(edgeColour[1]-7.0f/height)<2e-6 && edgeColour[2]==0);
+        CHECK(std::abs(edgeColour[0]-15.0f/width)<2e-6 && std::abs(edgeColour[1]-7.0f/height)<2e-6 && std::abs(edgeColour[2])<4e-6f); // no blue but one float rounding of the texel coordinate
         CHECK(std::abs(edgeBottom[0]-5)<2e-6 && std::abs(edgeBottom[1]-1)<2e-6 && std::abs(edgeBottom[2]+5)<2e-6);
         CHECK(old[9*columns*4+4+2]>.99f);++armedViewport;
         SDL_ReleaseGPUTexture(r.device,r.colour);r.colour=NULL;SDL_ReleaseGPUTexture(r.device,r.depth);r.depth=NULL;

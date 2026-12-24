@@ -1,14 +1,16 @@
 <picture><source media="(prefers-color-scheme: dark)" srcset=".github/media/banner-dark.png"><img alt="Zero Hour Reforged" src=".github/media/banner-light.png" width="800"></picture>
 
+**English** · [Português (Brasil)](README.pt-BR.md)
+
 EA published the source of Command & Conquer: Generals and Zero Hour in February 2025. Zero Hour
 Reforged is that source worked on as a game: around sixty bugs EA shipped in 2003 fixed, a computer
 opponent that builds a base (1.5x income, more when it falls behind, no other edge), a Direct3D 11 renderer and a new
 interface. Windows x64 players install it through a free launcher; macOS and Linux
 build it from this repository.
 
-Game v3.8.0, released 2026-11-04. Launcher v1.9.3, released the same day. `main` carries work that
-is not in a release yet; it sits at the top of [CHANGELOG.md](CHANGELOG.md) and is marked `main` in
-the tables below.
+Game v3.8.0, released 2026-11-04. Launcher v1.9.3, released the same day. `main` carries work
+newer than that and its build calls itself v4.0.0; the work sits at the top of
+[CHANGELOG.md](CHANGELOG.md) and is marked `main` in the tables below.
 
 [![release](https://img.shields.io/github/v/release/olcayseygan/CnCGeneralsZH-Reforged?style=for-the-badge&label=release&labelColor=0c1220&color=4459b6)](https://github.com/olcayseygan/CnCGeneralsZH-Reforged/releases/latest)
 [![last commit](https://img.shields.io/github/last-commit/olcayseygan/CnCGeneralsZH-Reforged/main?style=for-the-badge&label=last%20commit&labelColor=0c1220&color=4459b6)](https://github.com/olcayseygan/CnCGeneralsZH-Reforged/commits/main)
@@ -39,7 +41,8 @@ to the same checksum, and a Mac and a Linux PC have played a LAN match without o
 | | Before | Now | Since |
 |:--|:--|:--|:--|
 | Program | 32-bit, stalls and dies past 4 GB | 64-bit | 2.0.0 |
-| Battle steps | 30 a second | 60 a second, every speed and reload converted | 3.0.0 |
+| Pace of a match | 1.0x | 1.5x unless you pick another speed, still 30 battle steps a second | `main` |
+| Players in a match | 8 | 32 | `main` |
 | Late 4-player match, frames over 16.7 ms | 23% | 0.8%, the battle worked out on its own thread | 3.2.0 |
 | Worst logic turn | `2,976 ms` | `243 ms` | 0.0.1-alpha |
 | A 23-cell route | `55,000` cells searched in `256 ms` | `10,000` cells in `25 ms` | 0.0.1-alpha |
@@ -62,8 +65,8 @@ to the same checksum, and a Mac and a Linux PC have played a LAN match without o
 
 ## What is in it
 
-Each row names the game version it arrived in. `main` means it is on this branch and in no release
-yet. [CHANGELOG.md](CHANGELOG.md) has the measurements behind every line.
+Each row names the game version it arrived in. `main` means it is on this branch and newer than
+v3.8.0. [CHANGELOG.md](CHANGELOG.md) has the measurements behind every line.
 
 ### Graphics
 
@@ -84,8 +87,9 @@ yet. [CHANGELOG.md](CHANGELOG.md) has the measurements behind every line.
 | Explosion, lit smoke and cloud shaders ship with the game, and one nobody recorded is built beside the game instead of stopping the picture | 3.3.0 |
 | Smoke past the particle cap is drawn by the graphics card instead of deleted oldest first; a million particles cost about four milliseconds on Direct3D 11 | 3.4.0 |
 | Performance / Quality slider that moves every graphics box together | 3.4.0 |
-| Multisampling, 2x to 8x, with alpha-to-coverage smoothing fences and foliage; Smooth Motion blends units between steps on screens faster than 60 Hz | 3.5.0 |
+| Multisampling, 2x to 8x, with alpha-to-coverage smoothing fences and foliage; Smooth Motion blends units between battle steps, on `main` on every screen and on by default | 3.5.0 |
 | Nine more looks, each a box in Options and off until ticked: Battle Marks, Firelight, Ambient Occlusion, Sky And Ground Light, Internal HDR Tone Mapping, Weather, Water Splashes, Atmosphere and Collapsing Buildings; the slider's upper stops switch them on | 3.6.0 |
+| Every American unit and building modelled again on EA's own shape, upgrades and General's Powers showing on them, all but the campaign's infantry and the Avenger; an optional download of about 8.8 GB, and players with and without it share a match | `main` |
 
 ![A night fight in a river valley under blue moonlight: an explosion and a burning patch of ground light the trees around them while an A-10 and Comanches cross overhead](.github/media/night-fire.jpg)
 
@@ -105,15 +109,18 @@ yet. [CHANGELOG.md](CHANGELOG.md) has the measurements behind every line.
 |:--|:--|
 | Veterancy is shared by everyone who hurt the target in the last ten seconds; healing earns too | 2.4.0 |
 | The three sides mine a supply pile at the same pace, near the drop-off or far from it | 3.0.0 |
-| The battle runs 60 steps a second, double the 30 of 2003; every speed, delay and reload was converted, so a Crusader still fires every two seconds | 3.0.0 |
+| The battle runs 30 steps a second, as in 2003, at every game speed; releases from 3.0.0 to 3.8.0 ran 60 | `main` |
 | The battle is worked out on its own thread beside the drawing | 3.2.0 |
-| Turbo mode replaces the speed dropdown: one lobby box, set by the host in a network game, two seconds of battle in every real one | 3.2.0 |
+| Game speed replaces Turbo: 1.0x, 1.25x, 1.5x or 2.0x in the skirmish lobby, and in Options for missions, 1.5x to start with; every network game plays at 1.5x | `main` |
+| Up to 32 players in a match, in skirmish, on a LAN and online, on generated maps that grow with the player count | `main` |
+| A general's rank goes to ten: ranks 6 to 10 each bring a pick of two talents, the one you leave gone for the match | `main` |
 | Jets bank into turns, sweep wide at speed, take off down the runway, fly a landing circuit and taxi on their wheels | 3.2.0 |
 | A jet shot down hits for 80 where it lands, 160 for a B-52 or a cargo plane, and leaves fire for about six seconds; its owner and allies are spared | 3.2.0 |
 | A tank shell that hits a soldier does the 60 it does to a tank, where it did 6 | 3.2.0 |
 | Missiles weave a few degrees in flight, the weave fading as they close in | 3.2.0 |
 | A hacker left without orders for ten seconds walks into an Internet Center with a free seat or opens its laptop where it stands | 3.3.0 |
 | Turkiye, a fourth side listed as experimental: an army of its own that kills from range and cannot see for itself, with rockets that hit as aimed only inside the circle of one of its radars | 3.3.0 |
+| Turkiye's game plan: a cheaper Spotter Team, a Siper that works as a forward radar, a Bayraktar that carries its own radar circle, 21 upgrades, and artillery that fires faster after a spotted kill | `main` |
 | Tanks, cars and bikes drive on EA's own movement code and numbers again, and soldiers turn and stop on their feet | 3.5.0 |
 | Vehicles swing round half as fast again and roll through a bend where they used to stop and pivot | 3.8.0 |
 | Regular, Veteran, Elite and Heroic on EA's kills and bonuses, with EA's chevrons | 3.6.0 |
@@ -172,8 +179,12 @@ or `help`, `attack` or `money` typed in chat asks them for it.
 | A loading screen with a card per player and, in a network game, each player's own load bar | 3.2.0 |
 | A score screen with a Summary page, money, army and building charts sampled every five seconds, and a build-order timeline | 3.2.0 |
 | Every campaign mission open from the campaign menu | 3.2.0 |
+| Online play with a zerohour.gg account, started from the launcher's Online page: a lobby, custom rooms, Quick Match, ratings and a ladder | `main` |
+| Tank skins your zerohour.gg account owns, picked in the online menu and shown in online matches only; looks, no strength | `main` |
+| Three tabs on the command bar, Buildings, Ground units and Aircraft, list what your whole base can make without selecting a factory | `main` |
 | Each player's ping and frame rate on the Tab diplomacy screen in a network match, turning yellow for the one slowing it down | 3.3.0 |
 | Ukrainian and Russian, each in its own alphabet, beside English, Turkish and German; French follows in 3.4.0 | 3.3.0 |
+| Brazilian Portuguese, the whole game but the voices and videos, chosen in Options or with `-language portuguese` | `main` |
 | A Random tab in the map list: a map in the style of a shipped one, in any size from Tiny to Extra Large, built from the room's player count | 3.4.0 |
 | An army screen in every lobby: a full-screen pick with a portrait, what the army is built to do, and a random pool | 3.4.0 |
 | Music follows the fight, calm tracks while nothing happens and harder ones as guns open up, with a Master Volume slider and a device and speaker picker | 3.4.0 |
@@ -283,7 +294,7 @@ Discs carry 1.00 and the engine is 1.04's, so files from a 1.04 install (Steam, 
 | `-win`, `-fullscreen`, `-borderless` | the window mode for this run |
 | `-xres <w>` `-yres <h>` | the resolution for this run |
 | `-msaa [N]` | multisampling; bare is 4x, a number asks for N from 2 to 16 |
-| `-language english\|turkish\|german\|ukrainian\|russian\|french` | the language for this run, over the one Options saved |
+| `-language english\|turkish\|german\|ukrainian\|russian\|french\|portuguese` | the language for this run, over the one Options saved |
 | `-replay <name>` | opens a replay from the replay folder, extension optional |
 | `-loadsave <name>` | opens a save game the same way |
 | `-quickstart` | skips the intro movie, the shell map and the menu animations |
@@ -297,7 +308,8 @@ Discs carry 1.00 and the engine is 1.04's, so files from a 1.04 install (Steam, 
 
 | Switch | What it does |
 |:--|:--|
-| `-autoskirmish <players>` | starts a skirmish between computer players without the menus, 2 to 8 seats |
+| `-autoskirmish <players>` | starts a skirmish between computer players without the menus, 2 to 32 seats |
+| `-gamespeed 100\|125\|150\|200` | the speed that skirmish plays at, in percent of the original game |
 | `-aidiff easy\|medium\|hard` | the difficulty those players take |
 | `-aipersona <slot> <name>` | gives one seat a personality by name, written into the replay like a lobby pick |
 | `-observer` | watches the match instead of taking a seat |
@@ -491,17 +503,18 @@ them, and any source change separates them.
 
 ## Not there yet
 
-- Internet play. LAN works between separate PCs; matches over the internet wait on a lobby server of
-  Reforged's own, which is still on paper. A network game needs every player on the same version.
+- Online play needs the launcher, so it is Windows only for now: started any other way, the main menu's
+  Online button is greyed out. LAN works between separate PCs. Every network game needs every player on
+  the same version.
 - A Direct3D 11 frame still costs a little more than a Direct3D 9 one, 7.6 ms against 6.3 ms on a
   screen full of Inferno Cannon fire. `-d3d9` is the way back.
 - Volumetric clouds stay off by default until their cost in a big battle is measured.
 - No gamepad, and no Direct3D 12.
 - The Windows ARM64 build has not run on an ARM64 machine, and the macOS and Linux packages carry no
   upscaled art. A match between Windows and a Mac has not been played.
-- Replays and mid-match saves from before 3.0.0's 60-step battle do not load. Replays recorded before
-  the battle changes of 3.5.0 to 3.8.0, or of `main`, play out differently, and a game needs every
-  player on the same version.
+- Replays and mid-match saves from v3.8.0 and earlier do not load on `main`, which went back to 30
+  battle steps a second and raised the player limit. Replays from an earlier state of `main` may not
+  load or may play out differently.
 - SafeDisc stays stubbed.
 
 ## Help out

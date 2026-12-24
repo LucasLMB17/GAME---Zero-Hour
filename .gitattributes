@@ -27,3 +27,8 @@ GeneralsMD/Code/Data/dx11shaders.shipped -text
 # LF checkout computes another CRC and cannot join a Windows player's game. Tools/stage-overlay.sh makes
 # them CRLF as well, for a checkout made before this line, whose files git does not rewrite.
 GeneralsMD/Code/Data/INI/** text eol=crlf
+
+# The window layouts are CRLF in every checkout too. EA's are, the layout scripts (Tools/wndlayout.py)
+# write them so, and lobbyroom_selfcheck and mapselect_selfcheck compare the files byte for byte. In a
+# checkout made before this line, delete the .wnd files and restore them with git checkout.
+*.wnd text eol=crlf

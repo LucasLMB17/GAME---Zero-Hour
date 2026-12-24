@@ -4948,30 +4948,60 @@ TEST(water_full_mirror_admits_only_hybrid_modern_map_water)
     TheWaterTransparency=saved;
 }
 
+namespace {
+// The offscreen SDL GPU renderer behind DX8Wrapper, the device Modern water asks for.  Gpu() is false,
+// with the reason printed, on a machine without video or a GPU renderer.
+class OffscreenRenderer
+{
+public:
+    explicit OffscreenRenderer(const char *test) {
+        m_video=SDL_InitSubSystem(SDL_INIT_VIDEO);
+        if (!m_video) {
+            std::printf("SKIP: %s needs SDL video: %s\n",test,SDL_GetError());
+            return;
+        }
+        const char *oldFrames=SDL_GetHint("ZH_OFFSCREEN_FRAMES"), *oldHz=SDL_GetHint("ZH_OFFSCREEN_HZ");
+        m_hadFrames=oldFrames!=NULL;m_hadHz=oldHz!=NULL;
+        m_savedFrames=oldFrames?oldFrames:"";m_savedHz=oldHz?oldHz:"";
+        SDL_SetHint("ZH_OFFSCREEN_FRAMES","1");
+        SDL_SetHint("ZH_OFFSCREEN_HZ","0");
+        WWMath::Init();
+        // WW3D::Init normally initializes this before DX8Wrapper. This minimal harness
+        // needs the same mapping so render-target caps recognize the display format.
+        Init_D3D_To_WW3_Conversion();
+        m_initialized=DX8Wrapper::Init(NULL);
+        const bool ready=m_initialized &&
+            WW3D::Set_Render_Device(0,64,64,32,1,false,false,false)==WW3D_ERROR_OK;
+        if (ready) m_device=static_cast<PosixDevice9 *>(DX8Wrapper::_Get_D3D_Device());
+        if (!Gpu()) std::printf("SKIP: %s needs an offscreen GPU renderer: %s\n",test,SDL_GetError());
+    }
+    ~OffscreenRenderer() {
+        if (!m_video) return;
+        if (m_initialized) DX8Wrapper::Shutdown();
+        WWMath::Shutdown();
+        if (m_hadFrames) SDL_SetHint("ZH_OFFSCREEN_FRAMES",m_savedFrames.c_str()); else SDL_ResetHint("ZH_OFFSCREEN_FRAMES");
+        if (m_hadHz) SDL_SetHint("ZH_OFFSCREEN_HZ",m_savedHz.c_str()); else SDL_ResetHint("ZH_OFFSCREEN_HZ");
+        SDL_QuitSubSystem(SDL_INIT_VIDEO);
+    }
+    OffscreenRenderer(const OffscreenRenderer &)=delete;
+    OffscreenRenderer &operator=(const OffscreenRenderer &)=delete;
+    bool Gpu() const { return m_device && m_device->Get_Gpu(); }
+    PosixDevice9 *Device() const { return m_device; }
+private:
+    bool m_video=false, m_initialized=false, m_hadFrames=false, m_hadHz=false;
+    std::string m_savedFrames, m_savedHz;
+    PosixDevice9 *m_device=NULL;
+};
+}
+
 TEST(water_hybrid_target_resize_preserves_queued_reflections_and_refreshes_new_targets)
 {
     struct RestoreQuality { WaterPerformanceSettings::Configuration saved=WaterPerformanceSettings::Applied();
         ~RestoreQuality() { WaterPerformanceSettings::Applied()=saved; } } restoreQuality;
     boot();
-    const bool video=SDL_InitSubSystem(SDL_INIT_VIDEO);
-    if (!video) {
-        std::printf("SKIP: reflection allocation test needs SDL video: %s\n",SDL_GetError());
-        return;
-    }
-    const char *oldFrames=SDL_GetHint("ZH_OFFSCREEN_FRAMES"), *oldHz=SDL_GetHint("ZH_OFFSCREEN_HZ");
-    const bool hadFrames=oldFrames!=NULL, hadHz=oldHz!=NULL;
-    const std::string savedFrames=oldFrames?oldFrames:"", savedHz=oldHz?oldHz:"";
-    SDL_SetHint("ZH_OFFSCREEN_FRAMES","1");
-    SDL_SetHint("ZH_OFFSCREEN_HZ","0");
-    WWMath::Init();
-    // WW3D::Init normally initializes this before DX8Wrapper. This minimal harness
-    // needs the same mapping so render-target caps recognize the display format.
-    Init_D3D_To_WW3_Conversion();
-    const bool initialized=DX8Wrapper::Init(NULL);
-    const bool ready=initialized &&
-        WW3D::Set_Render_Device(0,64,64,32,1,false,false,false)==WW3D_ERROR_OK;
-    auto *device=ready?static_cast<PosixDevice9 *>(DX8Wrapper::_Get_D3D_Device()):NULL;
-    if (device && device->Get_Gpu()) {
+    const OffscreenRenderer renderer("reflection allocation test");
+    if (renderer.Gpu()) {
+        PosixDevice9 *device=renderer.Device();
         std::printf("reflection target lifecycle: GPU readback across High/Low and Legacy/Hybrid targets\n");
         WaterTransparencySetting *savedTransparency=
             (WaterTransparencySetting*)TheWaterTransparency.getNonOverloadedPointer();
@@ -5036,12 +5066,7 @@ TEST(water_hybrid_target_resize_preserves_queued_reflections_and_refreshes_new_t
             if (back) back->Release();
         }
         TheWaterTransparency=savedTransparency;
-    } else std::printf("SKIP: reflection allocation test needs an offscreen GPU renderer: %s\n",SDL_GetError());
-    if (initialized) DX8Wrapper::Shutdown();
-    WWMath::Shutdown();
-    if (hadFrames) SDL_SetHint("ZH_OFFSCREEN_FRAMES",savedFrames.c_str()); else SDL_ResetHint("ZH_OFFSCREEN_FRAMES");
-    if (hadHz) SDL_SetHint("ZH_OFFSCREEN_HZ",savedHz.c_str()); else SDL_ResetHint("ZH_OFFSCREEN_HZ");
-    SDL_QuitSubSystem(SDL_INIT_VIDEO);
+    }
 }
 
 TEST(water_polygon_draw_snapshot_survives_live_height_geometry_and_lifetime_changes)
@@ -5050,8 +5075,7 @@ TEST(water_polygon_draw_snapshot_survives_live_height_geometry_and_lifetime_chan
     const Int savedStyle=TheGlobalData->m_waterStyle;
     TheWritableGlobalData->m_waterStyle=0;
     WaterTransparencySetting *saved=(WaterTransparencySetting*)TheWaterTransparency.getNonOverloadedPointer();
-    WaterTransparencySetting *settings=newInstance(WaterTransparencySetting);
-    TheWaterTransparency=settings;
+    TheWaterTransparency=newInstance(WaterTransparencySetting);
     PolygonTrigger *area=newInstance(PolygonTrigger)(4);
     const ICoord3D original[]={{0,0,4},{80,0,4},{80,60,4},{0,60,4}};
     for(const ICoord3D &point:original) area->addPoint(point);
@@ -5089,50 +5113,42 @@ TEST(water_polygon_draw_snapshot_survives_live_height_geometry_and_lifetime_chan
         water.takeReadsForRender();
         checkDraw(false,0,0);
     }
-    TheWaterTransparency=saved;
-    settings->deleteInstance();
+    TheWaterTransparency=saved;	// ~WaterRenderObjClass freed the settings made above
     TheWritableGlobalData->m_waterStyle=savedStyle;
 }
 
 TEST(water_style_changes_at_render_boundary_without_advancing_paused_time_or_reloading_the_map)
 {
+    // Modern water draws only on the wrapper's GPU device: without one every style is Classic.
+    const OffscreenRenderer renderer("water style test");
+    if (!renderer.Gpu()) return;
+    IDirect3DDevice9 *device=renderer.Device();
     GlobalData *saved=TheWritableGlobalData;
     GlobalData *scratch=NEW GlobalData;TheWritableGlobalData=scratch;
+    scratch->m_classicGraphics=FALSE;	// the default is Classic, which keeps EA's water whatever the style
     WaterTransparencySetting *savedTransparency=(WaterTransparencySetting*)TheWaterTransparency.getNonOverloadedPointer();
     TheWaterTransparency=newInstance(WaterTransparencySetting);
-    IDirect3D9 *d3d=Direct3DCreate9(D3D_SDK_VERSION);
-    D3DPRESENT_PARAMETERS parameters={};parameters.BackBufferWidth=16;parameters.BackBufferHeight=16;
-    parameters.BackBufferFormat=D3DFMT_X8R8G8B8;parameters.Windowed=TRUE;
-    IDirect3DDevice9 *device=NULL;
-    CHECK(d3d && d3d->CreateDevice(0,D3DDEVTYPE_HAL,NULL,0,&parameters,&device)==D3D_OK);
-    if (device) {
-        {
-            TheWritableGlobalData=NULL;
-            LiveWaterStyleProbe water;
-            CHECK(!water.usesModernWater());
-            TheWritableGlobalData=scratch;scratch->m_waterStyle=1;
-            water.prepareShaders(device);water.updateRenderTargetTextures(NULL);
-            for (unsigned i=0;i<32;++i) {
-                const bool modern=(i&1)!=0;
-                water.seedPresentation();scratch->m_waterStyle=modern?1:0;
-                // No camera/map/device rendering: this is the real pre-mirror boundary,
-                // which must apply an accepted option even while simulation time is paused.
-                water.updateRenderTargetTextures(NULL);water.checkChanged(modern);
-                water.seedPresentation();water.updateRenderTargetTextures(NULL);water.checkUnchanged();
-            }
-            TheWritableGlobalData=NULL;water.seedPresentation();
-            water.updateRenderTargetTextures(NULL);water.checkChanged(false);
-            TheWritableGlobalData=scratch;
-            // Classic graphics keeps EA's water even with Modern asked for.
-            scratch->m_waterStyle=1;scratch->m_classicGraphics=TRUE;
+    {
+        TheWritableGlobalData=NULL;
+        LiveWaterStyleProbe water;
+        CHECK(!water.usesModernWater());
+        TheWritableGlobalData=scratch;scratch->m_waterStyle=1;
+        water.prepareShaders(device);water.updateRenderTargetTextures(NULL);
+        for (unsigned i=0;i<32;++i) {
+            const bool modern=(i&1)!=0;
+            water.seedPresentation();scratch->m_waterStyle=modern?1:0;
+            // No camera/map/device rendering: this is the real pre-mirror boundary,
+            // which must apply an accepted option even while simulation time is paused.
+            water.updateRenderTargetTextures(NULL);water.checkChanged(modern);
             water.seedPresentation();water.updateRenderTargetTextures(NULL);water.checkUnchanged();
         }
-        device->Release();
-    } else {
-        ((WaterTransparencySetting*)TheWaterTransparency.getNonOverloadedPointer())->deleteInstance();
-        TheWaterTransparency=NULL;
+        TheWritableGlobalData=NULL;water.seedPresentation();
+        water.updateRenderTargetTextures(NULL);water.checkChanged(false);
+        TheWritableGlobalData=scratch;
+        // Classic graphics keeps EA's water even with Modern asked for.
+        scratch->m_waterStyle=1;scratch->m_classicGraphics=TRUE;
+        water.seedPresentation();water.updateRenderTargetTextures(NULL);water.checkUnchanged();
     }
-    if (d3d) d3d->Release();
     TheWaterTransparency=savedTransparency;
     delete scratch;TheWritableGlobalData=saved;
 }
