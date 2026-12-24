@@ -68,8 +68,9 @@ mesmo checksum, e um Mac e um PC com Linux já jogaram uma partida em LAN sem di
 Cada linha informa a versão do jogo em que a novidade chegou. `main` significa que está nesta branch e é
 mais nova que a v3.8.0. O [CHANGELOG.md](CHANGELOG.md) tem as medições por trás de cada linha.
 
-Os nomes de opções, botões e unidades aparecem em inglês porque o jogo ainda não tem tradução para o
-português.
+Na `main`, o jogo também está em português: em **Options > Gameplay > Language**, escolha **Português
+(Brasil)** e reinicie o jogo. Esta página mantém em inglês os nomes de opções, botões e unidades, que é como
+eles aparecem na v3.8.0 e em uma instalação recém-feita.
 
 ### Gráficos
 
@@ -187,6 +188,7 @@ a um aliado que ficou sem, e um sinalizador ou `help`, `attack` ou `money` digit
 | Três abas na barra de comando, Buildings, Ground units e Aircraft, listam o que a sua base inteira pode produzir sem selecionar uma fábrica | `main` |
 | O ping e a taxa de quadros de cada jogador na tela de diplomacia (Tab) em partidas em rede, em amarelo para quem está atrasando o jogo | 3.3.0 |
 | Ucraniano e russo, cada um em seu alfabeto, ao lado de inglês, turco e alemão; o francês veio na 3.4.0 | 3.3.0 |
+| Português brasileiro no jogo inteiro, menos vozes e vídeos, escolhido em Options ou com `-language portuguese` | `main` |
 | Uma aba Random na lista de mapas: um mapa no estilo de um dos originais, em qualquer tamanho de Tiny a Extra Large, montado conforme o número de jogadores da sala | 3.4.0 |
 | Uma tela de exército em todos os lobbies: escolha em tela cheia, com retrato, a especialidade do exército e um sorteio entre os que você marcar | 3.4.0 |
 | A música acompanha o combate, calma quando nada acontece e mais pesada quando os tiros começam, com um controle Master Volume e a escolha de dispositivo e alto-falantes | 3.4.0 |
@@ -297,7 +299,7 @@ destino e o Generals em `destino/ZH_Generals`. O destino padrão é
 | `-win`, `-fullscreen`, `-borderless` | o modo de janela desta execução |
 | `-xres <l>` `-yres <a>` | a resolução desta execução (largura e altura) |
 | `-msaa [N]` | multisampling; sem número é 4x, com número pede N de 2 a 16 |
-| `-language english\|turkish\|german\|ukrainian\|russian\|french` | o idioma desta execução, no lugar do salvo em Options |
+| `-language english\|turkish\|german\|ukrainian\|russian\|french\|portuguese` | o idioma desta execução, no lugar do salvo em Options |
 | `-replay <nome>` | abre um replay da pasta de replays, com ou sem extensão |
 | `-loadsave <nome>` | abre um jogo salvo da mesma forma |
 | `-quickstart` | pula o vídeo de abertura, o mapa de fundo do menu e as animações do menu |

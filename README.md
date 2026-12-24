@@ -184,6 +184,7 @@ or `help`, `attack` or `money` typed in chat asks them for it.
 | Three tabs on the command bar, Buildings, Ground units and Aircraft, list what your whole base can make without selecting a factory | `main` |
 | Each player's ping and frame rate on the Tab diplomacy screen in a network match, turning yellow for the one slowing it down | 3.3.0 |
 | Ukrainian and Russian, each in its own alphabet, beside English, Turkish and German; French follows in 3.4.0 | 3.3.0 |
+| Brazilian Portuguese, the whole game but the voices and videos, chosen in Options or with `-language portuguese` | `main` |
 | A Random tab in the map list: a map in the style of a shipped one, in any size from Tiny to Extra Large, built from the room's player count | 3.4.0 |
 | An army screen in every lobby: a full-screen pick with a portrait, what the army is built to do, and a random pool | 3.4.0 |
 | Music follows the fight, calm tracks while nothing happens and harder ones as guns open up, with a Master Volume slider and a device and speaker picker | 3.4.0 |
@@ -293,7 +294,7 @@ Discs carry 1.00 and the engine is 1.04's, so files from a 1.04 install (Steam, 
 | `-win`, `-fullscreen`, `-borderless` | the window mode for this run |
 | `-xres <w>` `-yres <h>` | the resolution for this run |
 | `-msaa [N]` | multisampling; bare is 4x, a number asks for N from 2 to 16 |
-| `-language english\|turkish\|german\|ukrainian\|russian\|french` | the language for this run, over the one Options saved |
+| `-language english\|turkish\|german\|ukrainian\|russian\|french\|portuguese` | the language for this run, over the one Options saved |
 | `-replay <name>` | opens a replay from the replay folder, extension optional |
 | `-loadsave <name>` | opens a save game the same way |
 | `-quickstart` | skips the intro movie, the shell map and the menu animations |

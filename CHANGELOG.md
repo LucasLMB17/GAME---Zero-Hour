@@ -8,6 +8,11 @@ found and fixed, EA's own, not port damage.**
 
 ---
 
+## Brazilian Portuguese
+
+- The language box under Options, Gameplay now offers Português (Brasil) after Français. Menus, tooltips, briefings, subtitles and the lines Reforged added, its options, hotkeys, lobby, score screen and Turkiye included, are in Brazilian Portuguese. Voices and videos stay as installed. `-language portuguese` picks it for one run.
+- The command bar's shortcut keys are the English ones, as in every other language.
+
 ## Gold tanks for 1K
 
 - The game can draw skins your zerohour.gg account owns. The first three are 1K gold: the Crusader, the Battlemaster and the Scorpion, every general's version but the Laser General's Crusader, damaged or not. You pick one skin per unit inside the game: sign in online and press Skins in the online menu, where each unit shows Default and every skin it has, the ones your account does not own greyed out, and Save puts your pick on your account. In an online room everyone in the match sees your tanks in gold, the replay too, with your team colour still on the trim. Classic Graphics has a gold set of its own, painted on the classic tanks, so the skins show whichever look you play. Looks only: the tanks fight exactly as before, and a player whose game lacks the gold sheets just sees the normal tank. Quick Match carries both players' skins too. A saved pick counts from your very next room or Quick Match, with no sign-in between, and a code you redeem on zerohour.gg while the game is open shows up the next time you open Skins. LAN and skirmish games never show a skin.
