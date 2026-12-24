@@ -3100,6 +3100,11 @@ if(ZH_PLATFORM_POSIX)
         set_property(TEST ${_zh_test} APPEND PROPERTY ENVIRONMENT "SDL_VIDEO_DRIVER=offscreen")
       endif()
     endforeach()
+    # Mesa's software Vulkan (lavapipe) filters 8-bit textures in 8-bit arithmetic unless told not to, and
+    # this test holds the filter to a 16-bit unit.  Only Mesa's software rasteriser reads the variable.
+    if(TEST sdl_gpu_frame_selfcheck)
+      set_property(TEST sdl_gpu_frame_selfcheck APPEND PROPERTY ENVIRONMENT "GALLIVM_PERF=no_aos_sampling")
+    endif()
   endif()
 endif()
 
